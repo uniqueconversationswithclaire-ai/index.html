@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claire's Notion Business OS — Blueprint</title>
+<style>
+  :root {
+    --teal: #2A9D8F;
+    --teal-light: #E8F5F3;
+    --camel: #C19A6B;
+    --camel-light: #FAF3EA;
+    --navy: #1B3A5C;
+    --white: #FFFFFF;
+    --slate: #6B7B8D;
+    --brick: #B5541B;
+    --brick-light: #FBF0EA;
+    --grey-bg: #F7F8FA;
+    --border: #E2E8F0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; color: var(--navy); background: var(--grey-bg); line-height: 1.6; }
+  a { color: var(--teal); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* NAV */
+  nav { background: var(--navy); padding: 0 2rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  nav ul { display: flex; list-style: none; gap: 0; flex-wrap: wrap; }
+  nav ul li a { display: block; padding: 1rem 0.9rem; color: rgba(255,255,255,0.8); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.02em; transition: color 0.2s; }
+  nav ul li a:hover { color: var(--camel); text-decoration: none; }
+  nav ul li a.brand { color: var(--camel); font-weight: 700; font-size: 0.9rem; padding-right: 1.5rem; border-right: 1px solid rgba(255,255,255,0.15); margin-right: 0.5rem; }
+
+  /* LAYOUT */
+  .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .section { background: var(--white); border-radius: 12px; padding: 2rem 2.5rem; margin-bottom: 2rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+  .section-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid var(--teal-light); }
+  .section-num { background: var(--teal); color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+  .section-title { font-size: 1.25rem; font-weight: 700; color: var(--navy); }
+  .section-subtitle { font-size: 0.85rem; color: var(--slate); margin-top: 0.1rem; }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, var(--navy) 0%, #2C4E7A 100%); color: white; border-radius: 12px; padding: 3rem 2.5rem; margin-bottom: 2rem; position: relative; overflow: hidden; }
+  .hero::after { content: ''; position: absolute; top: -40px; right: -40px; width: 200px; height: 200px; background: rgba(42,157,143,0.15); border-radius: 50%; }
+  .hero h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .hero h1 span { color: var(--camel); }
+  .hero p { color: rgba(255,255,255,0.75); font-size: 1rem; max-width: 600px; margin-bottom: 1.5rem; }
+  .hero-stats { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .stat { background: rgba(255,255,255,0.1); border-radius: 8px; padding: 0.75rem 1.25rem; }
+  .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--camel); }
+  .stat-label { font-size: 0.75rem; color: rgba(255,255,255,0.65); }
+
+  /* CALLOUTS */
+  .callout { border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; font-size: 0.9rem; }
+  .callout-teal { background: var(--teal-light); border-left: 3px solid var(--teal); }
+  .callout-camel { background: var(--camel-light); border-left: 3px solid var(--camel); }
+  .callout-brick { background: var(--brick-light); border-left: 3px solid var(--brick); }
+  .callout strong { display: block; margin-bottom: 0.25rem; }
+
+  /* TABLES */
+  .prop-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.85rem; }
+  .prop-table th { background: var(--navy); color: white; padding: 0.6rem 0.9rem; text-align: left; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.03em; }
+  .prop-table td { padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .prop-table tr:nth-child(even) td { background: var(--grey-bg); }
+  .prop-table tr:last-child td { border-bottom: none; }
+
+  /* BADGES */
+  .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 20px; font-size: 0.72rem; font-weight: 600; margin: 0.1rem; }
+  .badge-teal { background: var(--teal-light); color: var(--teal); }
+  .badge-navy { background: #EDF2F7; color: var(--navy); }
+  .badge-camel { background: var(--camel-light); color: #8A6A3A; }
+  .badge-brick { background: var(--brick-light); color: var(--brick); }
+  .badge-slate { background: #EDF2F7; color: var(--slate); }
+
+  /* STEPS */
+  .steps { counter-reset: step; list-style: none; margin: 1rem 0; }
+  .steps li { counter-increment: step; display: flex; gap: 0.75rem; align-items: flex-start; margin-bottom: 0.75rem; font-size: 0.9rem; }
+  .steps li::before { content: counter(step); background: var(--teal); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; margin-top: 0.1rem; }
+
+  /* VIEWS */
+  .views { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
+  .view-card { background: var(--grey-bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.9rem; font-size: 0.8rem; }
+  .view-card strong { display: block; color: var(--navy); font-size: 0.8rem; }
+  .view-card span { color: var(--slate); font-size: 0.75rem; }
+
+  /* QUICK START */
+  .quickstart { background: var(--navy); color: white; border-radius: 12px; padding: 2rem 2.5rem; margin-bottom: 2rem; }
+  .quickstart h2 { color: var(--camel); margin-bottom: 1rem; font-size: 1.1rem; letter-spacing: 0.05em; text-transform: uppercase; }
+  .qs-list { list-style: none; counter-reset: qs; }
+  .qs-list li { counter-increment: qs; display: flex; gap: 1rem; margin-bottom: 0.9rem; font-size: 0.9rem; color: rgba(255,255,255,0.85); }
+  .qs-list li::before { content: counter(qs); background: var(--camel); color: var(--navy); width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+
+  /* PROGRESS BAR */
+  .progress-wrap { margin: 1rem 0; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--slate); margin-bottom: 0.4rem; }
+  .progress-bar { background: var(--border); border-radius: 20px; height: 12px; overflow: hidden; }
+  .progress-fill { background: linear-gradient(90deg, var(--teal), #57C5B8); height: 100%; border-radius: 20px; transition: width 0.3s; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } nav ul li a { padding: 0.75rem 0.6rem; font-size: 0.72rem; } .hero h1 { font-size: 1.4rem; } }
+
+  /* MINI CARD */
+  .mini-card { background: var(--grey-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; }
+  .mini-card h4 { color: var(--navy); font-size: 0.9rem; margin-bottom: 0.5rem; }
+  .mini-card p, .mini-card li { font-size: 0.82rem; color: var(--slate); }
+
+  /* ROADMAP */
+  .roadmap { display: flex; align-items: center; gap: 0; margin: 1.5rem 0; flex-wrap: wrap; }
+  .milestone { text-align: center; flex: 1; min-width: 80px; }
+  .milestone-dot { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.4rem; font-weight: 800; font-size: 0.9rem; }
+  .milestone-dot.done { background: var(--teal); color: white; }
+  .milestone-dot.next { background: var(--border); color: var(--slate); border: 2px dashed var(--teal); }
+  .milestone-dot.goal { background: var(--camel); color: var(--navy); }
+  .milestone-label { font-size: 0.72rem; color: var(--slate); }
+  .milestone-line { flex: 1; height: 2px; background: var(--border); min-width: 20px; }
+  .milestone-line.done { background: var(--teal); }
+
+  h3 { font-size: 1rem; font-weight: 700; color: var(--navy); margin: 1.25rem 0 0.5rem; }
+  h4 { font-size: 0.9rem; font-weight: 600; color: var(--slate); margin: 1rem 0 0.4rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  p { font-size: 0.9rem; color: var(--slate); margin-bottom: 0.5rem; }
+  ul { padding-left: 1.25rem; }
+  ul li { font-size: 0.88rem; color: var(--slate); margin-bottom: 0.3rem; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+</style>
+</head>
+<body>
+
+<nav>
+  <ul>
+    <li><a href="#" class="brand">Claire's Business OS</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#pipeline">Pipeline</a></li>
+    <li><a href="#offers">Offers</a></li>
+    <li><a href="#content">Content</a></li>
+    <li><a href="#invoices">Invoices</a></li>
+    <li><a href="#energy">Energy</a></li>
+    <li><a href="#goals">Goals</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Claire's <span>Notion Business OS</span></h1>
+    <p>Your complete business operating system — designed for your ADHD brain, your values, and your goal of building a sustainable, authentic practice.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">7</div><div class="stat-label">Sections to build</div></div>
+      <div class="stat"><div class="stat-num">2 → 12</div><div class="stat-label">Clients/week goal</div></div>
+      <div class="stat"><div class="stat-num">£2,800</div><div class="stat-label">Monthly target</div></div>
+      <div class="stat"><div class="stat-num">4</div><div class="stat-label">Active services</div></div>
+    </div>
+  </div>
+
+  <!-- HOW TO USE -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">How to use this blueprint</div>
+    </div>
+    <p>This document is your complete guide to building your Notion workspace from scratch. Each section below maps to one area of your business. You have two options:</p>
+    <div class="grid-2" style="margin-top:1rem">
+      <div class="mini-card">
+        <h4>Option A — Build it yourself</h4>
+        <p>Follow each section in order. Use the "Setup Steps" in each section. Takes 3–5 hours total. Do it in chunks — one section per day.</p>
+      </div>
+      <div class="mini-card">
+        <h4>Option B — Hire someone</h4>
+        <p>Share this page with a Notion freelancer (search Fiverr for "Notion setup"). They can build the entire OS from this blueprint in a few hours.</p>
+      </div>
+    </div>
+    <div class="callout callout-camel" style="margin-top:1rem">
+      <strong>ADHD tip:</strong> Don't try to build everything at once. Start with Section 2 (Pipeline) — it will immediately help you track leads and is the most important for growing your income.
+    </div>
+  </div>
+
+  <!-- QUICK START -->
+  <div class="quickstart">
+    <h2>Quick Start — Do These 5 Things First</h2>
+    <ol class="qs-list">
+      <li>Open Notion and create a new page called <strong>"Claire's Business OS"</strong> — this will be your Home</li>
+      <li>Create a database called <strong>"People"</strong> and add your 2 current clients with their session type and price</li>
+      <li>Create a database called <strong>"Content"</strong> and drop in your next 3 post ideas — no pressure to finish them yet</li>
+      <li>Create a database called <strong>"Invoices"</strong> and log any outstanding payments immediately</li>
+      <li>Pin a callout block at the top of your Home page that says: <em>"My ONE next step today is: ___"</em> — fill it in every morning</li>
+    </ol>
+  </div>
+
+
+  <!-- SECTION 1: DASHBOARD -->
+  <div class="section" id="dashboard">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div>
+        <div class="section-title">Home Dashboard</div>
+        <div class="section-subtitle">Your daily command centre — open this page every morning</div>
+      </div>
+    </div>
+
+    <p>This is not a database. It is a <strong>regular Notion page</strong> with linked views, callout blocks, and live numbers pulled from your other databases. It gives you a snapshot of your business in under 60 seconds.</p>
+
+    <h3>Revenue Gap Tracker</h3>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Current clients this week</span><span>2 of 12</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:16.6%"></div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Monthly income</span><span>~£400 of £2,800</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:14.3%"></div></div>
+    </div>
+    <p style="margin-top:0.5rem">These numbers update automatically once you link your People and Invoice databases using Notion's <strong>rollup</strong> and <strong>filter</strong> features (see setup steps below).</p>
+
+    <h3>My ONE Next Step</h3>
+    <div class="callout callout-teal">
+      <strong>📌 Today's ONE Thing</strong>
+      Add this as a Callout block at the very top of your dashboard. Every morning, delete what's there and write ONE task only. Not a list. One thing. When it's done, you've won the day.
+    </div>
+
+    <h3>Weekly Snapshot blocks</h3>
+    <table class="prop-table">
+      <tr><th>Block</th><th>What it shows</th><th>How to create it</th></tr>
+      <tr><td>Sessions this week</td><td>Number of active sessions booked</td><td>Linked view of People database, filtered by "Next Session Date = this week"</td></tr>
+      <tr><td>Leads in pipeline</td><td>People with status = New Lead or Discovery Call Booked</td><td>Linked view of People, filtered by those two statuses</td></tr>
+      <tr><td>Content ready to post</td><td>Posts with status = Ready or Scheduled</td><td>Linked view of Content database, filtered by status</td></tr>
+      <tr><td>Unpaid invoices</td><td>Amount owed to you right now</td><td>Linked view of Invoices, filtered by Status = Unpaid</td></tr>
+    </table>
+
+    <h3>Energy Status (update daily)</h3>
+    <p>Add a simple toggle or callout block with three options. Update it when you open Notion each morning:</p>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin:0.5rem 0">
+      <span class="badge badge-teal" style="font-size:0.85rem;padding:0.4rem 0.9rem">🟢 Full capacity — I can do hard things today</span>
+      <span class="badge badge-camel" style="font-size:0.85rem;padding:0.4rem 0.9rem">🟡 Half capacity — essentials only</span>
+      <span class="badge badge-brick" style="font-size:0.85rem;padding:0.4rem 0.9rem">🔴 Rest day — clients only, nothing extra</span>
+    </div>
+
+    <h3>Quick Links</h3>
+    <p>Add these as Notion page links at the bottom of your dashboard:</p>
+    <div class="views">
+      <div class="view-card"><strong>👥 Pipeline</strong><span>Leads & clients</span></div>
+      <div class="view-card"><strong>🛍 Offers</strong><span>Services & pricing</span></div>
+      <div class="view-card"><strong>📱 Content</strong><span>Posts & calendar</span></div>
+      <div class="view-card"><strong>💷 Invoices</strong><span>Payments</span></div>
+      <div class="view-card"><strong>🧠 Energy</strong><span>Daily check-in</span></div>
+      <div class="view-card"><strong>🎯 Goals</strong><span>Vision & milestones</span></div>
+    </div>
+
+    <hr>
+    <h4>Setup Steps</h4>
+    <ol class="steps">
+      <li>Create a new blank Notion page. Title it "🏠 Home" using an emoji for quick recognition.</li>
+      <li>Add a Callout block at the very top (use the / command → Callout). Write "📌 My ONE next step today: ___"</li>
+      <li>Below it, add a Divider block, then a heading "This Week"</li>
+      <li>Use /Linked view to embed filtered views from your People and Content databases</li>
+      <li>Add another Divider, then a heading "Quick Links" and link to each of your 6 database pages</li>
+      <li>Come back to add the revenue tracker once your Invoices database has data (Week 2)</li>
+    </ol>
+  </div>
+
+
+  <!-- SECTION 2: PIPELINE -->
+  <div class="section" id="pipeline">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div>
+        <div class="section-title">Lead &amp; Client Pipeline</div>
+        <div class="section-subtitle">Database name: "People" — your mini-CRM</div>
+      </div>
+    </div>
+
+    <p>This is your most important database. Every person who contacts you — from Psychology Today, your website, or a referral — goes here immediately. You will never lose a lead again.</p>
+
+    <div class="callout callout-brick">
+      <strong>⚡ When a new lead arrives:</strong>
+      Open this database → New entry → Fill in Name, Source, Type, Status = "New Lead". Takes 90 seconds. Do it before you reply to them.
+    </div>
+
+    <h3>Database Properties</h3>
+    <table class="prop-table">
+      <tr><th>Property Name</th><th>Type</th><th>Options / Notes</th></tr>
+      <tr><td><strong>Name</strong></td><td>Title</td><td>First name + last initial (e.g. Sarah M.)</td></tr>
+      <tr><td><strong>Service Type</strong></td><td>Select</td><td>
+        <span class="badge badge-teal">Individual Counselling</span>
+        <span class="badge badge-teal">Couple Counselling</span>
+        <span class="badge badge-camel">Individual Coaching</span>
+        <span class="badge badge-camel">Couple Coaching</span>
+      </td></tr>
+      <tr><td><strong>Source</strong></td><td>Select</td><td>
+        <span class="badge badge-navy">Psychology Today</span>
+        <span class="badge badge-navy">Website Form</span>
+        <span class="badge badge-navy">Referral</span>
+        <span class="badge badge-navy">Social Media</span>
+        <span class="badge badge-navy">Other</span>
+      </td></tr>
+      <tr><td><strong>Status</strong></td><td>Select</td><td>
+        <span class="badge badge-slate">New Lead</span>
+        <span class="badge badge-camel">Discovery Call Booked</span>
+        <span class="badge badge-camel">Discovery Call Done</span>
+        <span class="badge badge-teal">Active Client</span>
+        <span class="badge badge-brick">Paused</span>
+        <span class="badge badge-slate">Closed</span>
+      </td></tr>
+      <tr><td><strong>Discovery Call Date</strong></td><td>Date</td><td>When the first call is booked</td></tr>
+      <tr><td><strong>Session Price</strong></td><td>Number (£)</td><td>£50 / £60 / £70 / £80 depending on service</td></tr>
+      <tr><td><strong>Sessions Completed</strong></td><td>Number</td><td>Running total — update after each session</td></tr>
+      <tr><td><strong>Next Session Date</strong></td><td>Date</td><td>From Google Calendar — add manually</td></tr>
+      <tr><td><strong>Language</strong></td><td>Select</td><td>
+        <span class="badge badge-navy">English</span>
+        <span class="badge badge-camel">French</span>
+      </td></tr>
+      <tr><td><strong>Couple?</strong></td><td>Checkbox</td><td>Tick if working with a couple</td></tr>
+      <tr><td><strong>Invoice Status</strong></td><td>Select</td><td>
+        <span class="badge badge-brick">Unpaid</span>
+        <span class="badge badge-teal">Paid</span>
+        <span class="badge badge-slate">N/A</span>
+      </td></tr>
+      <tr><td><strong>Notes</strong></td><td>Text</td><td>Referral source details, context, anything important</td></tr>
+      <tr><td><strong>Total Revenue</strong></td><td>Formula</td><td><code>prop("Session Price") * prop("Sessions Completed")</code></td></tr>
+    </table>
+
+    <h3>Views to Create</h3>
+    <div class="views">
+      <div class="view-card"><strong>📋 All People</strong><span>Table view — no filter</span></div>
+      <div class="view-card"><strong>🗂 Pipeline</strong><span>Board view, grouped by Status</span></div>
+      <div class="view-card"><strong>✅ Active Clients</strong><span>Table, filter: Status = Active Client</span></div>
+      <div class="view-card"><strong>🔔 Follow-up Needed</strong><span>Table, filter: Status = New Lead</span></div>
+      <div class="view-card"><strong>📅 Sessions This Week</strong><span>Calendar view by Next Session Date</span></div>
+    </div>
+
+    <h3>Pipeline Board — Status Columns</h3>
+    <p>When you use Board view grouped by Status, your pipeline will look like this:</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0.75rem;margin:1rem 0">
+      <div class="mini-card" style="border-top:3px solid var(--slate)"><h4 style="margin:0 0 0.3rem;font-size:0.75rem">NEW LEAD</h4><p>Just arrived, not yet contacted</p></div>
+      <div class="mini-card" style="border-top:3px solid var(--camel)"><h4 style="margin:0 0 0.3rem;font-size:0.75rem">DISCOVERY BOOKED</h4><p>Call scheduled</p></div>
+      <div class="mini-card" style="border-top:3px solid #E6A817"><h4 style="margin:0 0 0.3rem;font-size:0.75rem">DISCOVERY DONE</h4><p>Awaiting decision</p></div>
+      <div class="mini-card" style="border-top:3px solid var(--teal)"><h4 style="margin:0 0 0.3rem;font-size:0.75rem">ACTIVE CLIENT</h4><p>Ongoing sessions</p></div>
+      <div class="mini-card" style="border-top:3px solid var(--brick)"><h4 style="margin:0 0 0.3rem;font-size:0.75rem">PAUSED</h4><p>Temporarily stopped</p></div>
+      <div class="mini-card" style="border-top:3px solid var(--slate)"><h4 style="margin:0 0 0.3rem;font-size:0.75rem">CLOSED</h4><p>Ended or not converted</p></div>
+    </div>
+
+    <hr>
+    <h4>Setup Steps</h4>
+    <ol class="steps">
+      <li>Create a new full-page database. Title it "👥 People".</li>
+      <li>Add each property from the table above. Start with Name, Service Type, Source, Status — these are the most important.</li>
+      <li>Create a Board view grouped by the Status property.</li>
+      <li>Add your 2 current clients as entries — Status = Active Client.</li>
+      <li>Set the Status property colours: New Lead = grey, Discovery Booked = yellow, Active = green, Closed = red.</li>
+      <li>Add a filter to your "Follow-up Needed" view: Status = New Lead AND Discovery Call Date is empty.</li>
+    </ol>
+  </div>
+
+
+  <!-- SECTION 3: OFFERS -->
+  <div class="section" id="offers">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div>
+        <div class="section-title">Offers &amp; Services Hub</div>
+        <div class="section-subtitle">Database name: "Offers" — everything you sell, in one place</div>
+      </div>
+    </div>
+
+    <p>This database is your single source of truth for everything you offer. No more remembering prices or wondering what's active. When you're ready to add workshops or mini courses, they go here too.</p>
+
+    <h3>Database Properties</h3>
+    <table class="prop-table">
+      <tr><th>Property Name</th><th>Type</th><th>Options / Notes</th></tr>
+      <tr><td><strong>Offer Name</strong></td><td>Title</td><td>e.g. "Individual Counselling", "Neuroqueer Entrepreneur Workshop"</td></tr>
+      <tr><td><strong>Category</strong></td><td>Select</td><td>
+        <span class="badge badge-teal">Counselling</span>
+        <span class="badge badge-camel">Coaching</span>
+        <span class="badge badge-navy">Workshop</span>
+        <span class="badge badge-brick">Mini Course</span>
+      </td></tr>
+      <tr><td><strong>Format</strong></td><td>Select</td><td>
+        <span class="badge badge-slate">Individual</span>
+        <span class="badge badge-slate">Couple</span>
+        <span class="badge badge-slate">Group</span>
+      </td></tr>
+      <tr><td><strong>Price (£)</strong></td><td>Number</td><td>Per session or per course</td></tr>
+      <tr><td><strong>Duration</strong></td><td>Text</td><td>e.g. "50 min", "6 weeks", "Self-paced"</td></tr>
+      <tr><td><strong>Status</strong></td><td>Select</td><td>
+        <span class="badge badge-teal">Active</span>
+        <span class="badge badge-camel">Coming Soon</span>
+        <span class="badge badge-slate">Paused</span>
+      </td></tr>
+      <tr><td><strong>Delivery</strong></td><td>Select</td><td>
+        <span class="badge badge-navy">Online</span>
+        <span class="badge badge-navy">In Person</span>
+        <span class="badge badge-navy">Both</span>
+      </td></tr>
+      <tr><td><strong>Language</strong></td><td>Select</td><td>
+        <span class="badge badge-teal">English</span>
+        <span class="badge badge-camel">French</span>
+        <span class="badge badge-slate">Both</span>
+      </td></tr>
+      <tr><td><strong>Booking Link</strong></td><td>URL</td><td>Link to Wix booking page for this service</td></tr>
+      <tr><td><strong>Description</strong></td><td>Text</td><td>2–3 sentences about who it's for and what it covers</td></tr>
+    </table>
+
+    <h3>Your Offers — Pre-filled Entries</h3>
+    <table class="prop-table">
+      <tr><th>Offer</th><th>Category</th><th>Price</th><th>Format</th><th>Status</th></tr>
+      <tr><td>Individual Counselling</td><td><span class="badge badge-teal">Counselling</span></td><td>£50 / session</td><td>Individual</td><td><span class="badge badge-teal">Active</span></td></tr>
+      <tr><td>Couple Counselling</td><td><span class="badge badge-teal">Counselling</span></td><td>£70 / session</td><td>Couple</td><td><span class="badge badge-teal">Active</span></td></tr>
+      <tr><td>Individual Coaching</td><td><span class="badge badge-camel">Coaching</span></td><td>£60 / session</td><td>Individual</td><td><span class="badge badge-teal">Active</span></td></tr>
+      <tr><td>Couple Coaching</td><td><span class="badge badge-camel">Coaching</span></td><td>£80 / session</td><td>Couple</td><td><span class="badge badge-teal">Active</span></td></tr>
+      <tr><td>Neuroqueer Entrepreneur Workshop</td><td><span class="badge badge-navy">Workshop</span></td><td>TBC</td><td>Group</td><td><span class="badge badge-camel">Coming Soon</span></td></tr>
+      <tr><td>ADHD Life Reset Mini Course</td><td><span class="badge badge-brick">Mini Course</span></td><td>TBC</td><td>Group / Self-paced</td><td><span class="badge badge-camel">Coming Soon</span></td></tr>
+    </table>
+
+    <div class="callout callout-teal">
+      <strong>Future planning tip:</strong> When you're ready to build a workshop or mini course, create a sub-page inside that offer's entry with a full launch plan. Keep it all connected in one place.
+    </div>
+
+    <hr>
+    <h4>Setup Steps</h4>
+    <ol class="steps">
+      <li>Create a new full-page database. Title it "🛍 Offers &amp; Services".</li>
+      <li>Add all properties from the table above.</li>
+      <li>Add the 6 pre-filled entries (4 active + 2 coming soon) exactly as shown.</li>
+      <li>Add a Gallery view grouped by Status — Active entries will be visually prominent.</li>
+      <li>Add your Wix booking page URL to each active offer's Booking Link field.</li>
+    </ol>
+  </div>
+
+  <!-- SECTION 4: CONTENT -->
+  <div class="section" id="content">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div>
+        <div class="section-title">Content Planner</div>
+        <div class="section-subtitle">Database name: "Content" — end the chaos, post consistently</div>
+      </div>
+    </div>
+
+    <p>Your content system for Instagram, Facebook, Threads, and LinkedIn. The goal: batch-create content on one day per week, schedule everything in advance, and stop spending hours in Canva ad hoc.</p>
+
+    <div class="callout callout-camel">
+      <strong>Your weekly content rhythm (suggested):</strong>
+      Monday = Content Day. Spend 2 hours: write 3–4 captions, create visuals in Canva, mark as Ready. Use Buffer (free) or Later to schedule posts. Never scramble for content again.
+    </div>
+
+    <h3>Database Properties</h3>
+    <table class="prop-table">
+      <tr><th>Property Name</th><th>Type</th><th>Options / Notes</th></tr>
+      <tr><td><strong>Post Title / Hook</strong></td><td>Title</td><td>The opening line or idea summary, e.g. "Why your ADHD brain isn't broken"</td></tr>
+      <tr><td><strong>Platform</strong></td><td>Multi-select</td><td>
+        <span class="badge badge-brick">Instagram</span>
+        <span class="badge badge-navy">Facebook</span>
+        <span class="badge badge-slate">Threads</span>
+        <span class="badge badge-teal">LinkedIn</span>
+      </td></tr>
+      <tr><td><strong>Content Pillar</strong></td><td>Select</td><td>See pillars table below</td></tr>
+      <tr><td><strong>Format</strong></td><td>Select</td><td>
+        <span class="badge badge-slate">Carousel</span>
+        <span class="badge badge-slate">Single Image</span>
+        <span class="badge badge-slate">Reel</span>
+        <span class="badge badge-slate">Text Post</span>
+        <span class="badge badge-slate">Story</span>
+      </td></tr>
+      <tr><td><strong>Status</strong></td><td>Select</td><td>
+        <span class="badge badge-slate">💡 Idea</span>
+        <span class="badge badge-navy">✍️ Writing</span>
+        <span class="badge badge-camel">🎨 In Canva</span>
+        <span class="badge badge-teal">✅ Ready</span>
+        <span class="badge badge-teal">📅 Scheduled</span>
+        <span class="badge badge-brick">✔️ Posted</span>
+      </td></tr>
+      <tr><td><strong>Post Date</strong></td><td>Date</td><td>When it's scheduled to go out</td></tr>
+      <tr><td><strong>Caption</strong></td><td>Text</td><td>Full post caption — write it here before going to Canva</td></tr>
+      <tr><td><strong>Canva Link</strong></td><td>URL</td><td>Paste the Canva design link so you can always find it</td></tr>
+      <tr><td><strong>CTA</strong></td><td>Select</td><td>
+        <span class="badge badge-teal">Book a Call</span>
+        <span class="badge badge-camel">DM Me</span>
+        <span class="badge badge-navy">Save This</span>
+        <span class="badge badge-navy">Share</span>
+        <span class="badge badge-slate">Comment Below</span>
+      </td></tr>
+      <tr><td><strong>Notes</strong></td><td>Text</td><td>Ideas, hashtags, links to reference, what performed well</td></tr>
+    </table>
+
+    <h3>Your 6 Content Pillars</h3>
+    <table class="prop-table">
+      <tr><th>Pillar</th><th>What to post</th><th>CTA</th></tr>
+      <tr><td><span class="badge badge-teal">Neurodivergent Life</span></td><td>ADHD tips, normalising executive dysfunction, reframing diagnosis, life as a neuroqueer person</td><td>Save This / Comment</td></tr>
+      <tr><td><span class="badge badge-camel">LGBTQ+ Experience</span></td><td>Identity, authenticity, living internationally, chosen family, being fully seen</td><td>Share / DM Me</td></tr>
+      <tr><td><span class="badge badge-navy">Relationship Health</span></td><td>Communication, neurodivergent couples, conflict repair, intimacy, connection</td><td>Book a Call / DM Me</td></tr>
+      <tr><td><span class="badge badge-brick">Entrepreneurship</span></td><td>Solopreneur tips, ADHD in business, sustainable success, pricing your worth</td><td>Save This / Book a Call</td></tr>
+      <tr><td><span class="badge badge-slate">Personal Story</span></td><td>Your journey, why you do this work, your own ADHD experience, values</td><td>DM Me / Comment</td></tr>
+      <tr><td><span class="badge badge-teal">Client Wins</span></td><td>Anonymised stories, transformation snippets, what's possible — with permission</td><td>Book a Call</td></tr>
+    </table>
+
+    <h3>Views to Create</h3>
+    <div class="views">
+      <div class="view-card"><strong>📅 Calendar</strong><span>By Post Date — see the month at a glance</span></div>
+      <div class="view-card"><strong>🗂 By Status</strong><span>Board view — move posts through the workflow</span></div>
+      <div class="view-card"><strong>💡 Ideas Bank</strong><span>Filter: Status = Idea</span></div>
+      <div class="view-card"><strong>✅ Ready to Post</strong><span>Filter: Status = Ready or Scheduled</span></div>
+      <div class="view-card"><strong>📊 By Pillar</strong><span>Table grouped by Content Pillar</span></div>
+    </div>
+
+    <div class="callout callout-brick">
+      <strong>Stop the Canva spiral — follow this order:</strong>
+      1. Write your caption in Notion FIRST. 2. Only then open Canva. 3. Paste the Canva link back into Notion. 4. Mark status as Ready. This stops you spending 2 hours designing without a clear message.
+    </div>
+
+    <h3>Scheduling Tool (free options)</h3>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>Buffer (free plan)</h4>
+        <p>Schedules to Instagram, Facebook, LinkedIn, Threads. Free for 3 channels, 10 posts each. <strong>Best starting option.</strong></p>
+      </div>
+      <div class="mini-card">
+        <h4>Later (free plan)</h4>
+        <p>Visual calendar, great for Instagram. Free plan includes 10 posts/month per platform. Good for visual planning.</p>
+      </div>
+    </div>
+
+    <hr>
+    <h4>Setup Steps</h4>
+    <ol class="steps">
+      <li>Create a new full-page database. Title it "📱 Content".</li>
+      <li>Add all properties from the table above.</li>
+      <li>Create a Board view grouped by Status — this is your main working view.</li>
+      <li>Create a Calendar view grouped by Post Date.</li>
+      <li>Add 5–10 post ideas from your head into the Ideas column right now. No pressure to finish them — just capture the ideas.</li>
+      <li>Sign up for Buffer (free) and connect your Instagram, Facebook, LinkedIn, and Threads accounts.</li>
+      <li>Block 2 hours every Monday in your Google Calendar as "Content Day".</li>
+    </ol>
+  </div>
+
+
+  <!-- SECTION 5: INVOICES -->
+  <div class="section" id="invoices">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div>
+        <div class="section-title">Invoice Tracker</div>
+        <div class="section-subtitle">Database name: "Invoices" — stop procrastinating on billing</div>
+      </div>
+    </div>
+
+    <p>You said you procrastinate on invoicing. This system removes the friction. Every session generates one entry. No spreadsheets, no forgetting, no guilt.</p>
+
+    <div class="callout callout-brick">
+      <strong>New habit: Invoice immediately after the session.</strong>
+      Before you close your laptop after each session, take 2 minutes: open Invoices → New entry → fill in the 5 fields → copy the BACS email template below → send. Done.
+    </div>
+
+    <h3>Database Properties</h3>
+    <table class="prop-table">
+      <tr><th>Property Name</th><th>Type</th><th>Options / Notes</th></tr>
+      <tr><td><strong>Invoice #</strong></td><td>Title</td><td>Format: INV-001, INV-002 etc. (just increment the number)</td></tr>
+      <tr><td><strong>Client Name</strong></td><td>Relation</td><td>Link to your People database</td></tr>
+      <tr><td><strong>Service</strong></td><td>Select</td><td>
+        <span class="badge badge-teal">Individual Counselling — £50</span>
+        <span class="badge badge-teal">Couple Counselling — £70</span>
+        <span class="badge badge-camel">Individual Coaching — £60</span>
+        <span class="badge badge-camel">Couple Coaching — £80</span>
+      </td></tr>
+      <tr><td><strong>Amount (£)</strong></td><td>Number</td><td>50 / 60 / 70 / 80</td></tr>
+      <tr><td><strong>Session Date</strong></td><td>Date</td><td>Date the session took place</td></tr>
+      <tr><td><strong>Invoice Date</strong></td><td>Date</td><td>Date you sent the invoice</td></tr>
+      <tr><td><strong>Payment Due</strong></td><td>Formula</td><td><code>dateAdd(prop("Invoice Date"), 7, "days")</code> — auto-calculates due date</td></tr>
+      <tr><td><strong>Status</strong></td><td>Select</td><td>
+        <span class="badge badge-camel">Unpaid</span>
+        <span class="badge badge-teal">Paid</span>
+        <span class="badge badge-brick">Overdue</span>
+      </td></tr>
+      <tr><td><strong>Payment Method</strong></td><td>Select</td><td>
+        <span class="badge badge-navy">BACS</span>
+        <span class="badge badge-navy">Other</span>
+      </td></tr>
+      <tr><td><strong>Notes</strong></td><td>Text</td><td>Any relevant details — e.g. "sliding scale agreed", "package session 3 of 6"</td></tr>
+    </table>
+
+    <h3>Monthly Income Summary</h3>
+    <p>Create a filtered view grouped by month to see your income at a glance:</p>
+    <table class="prop-table">
+      <tr><th>View Name</th><th>Group By</th><th>Filter</th><th>Show</th></tr>
+      <tr><td>Monthly Summary</td><td>Invoice Date (by month)</td><td>Status = Paid</td><td>Sum of Amount</td></tr>
+      <tr><td>Outstanding Payments</td><td>None</td><td>Status = Unpaid or Overdue</td><td>Client, Amount, Due Date</td></tr>
+    </table>
+
+    <div class="callout callout-teal">
+      <strong>Target tracker:</strong> Your goal is £2,800/month. At the top of your Invoices page, add a text block each month: "April target: £2,800 | Paid so far: £___" — update it manually each time you mark an invoice as Paid.
+    </div>
+
+    <h3>BACS Invoice Email Template</h3>
+    <div style="background:var(--grey-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;font-size:0.85rem;font-family:monospace;line-height:1.8">
+      <strong>Subject:</strong> Invoice [INV-00X] — [Your Name] — [Service Type]<br><br>
+      Hi [Client first name],<br><br>
+      Thank you for our session on [date]. Please find your invoice details below.<br><br>
+      <strong>Invoice number:</strong> INV-00X<br>
+      <strong>Service:</strong> [Individual/Couple Counselling/Coaching] — [date]<br>
+      <strong>Amount:</strong> £[50/60/70/80]<br>
+      <strong>Payment due:</strong> [7 days from today]<br><br>
+      <strong>Bank details for BACS payment:</strong><br>
+      Account name: [Your name]<br>
+      Sort code: [XX-XX-XX]<br>
+      Account number: [XXXXXXXX]<br>
+      Reference: INV-00X<br><br>
+      Please use the invoice number as your payment reference.<br><br>
+      Warm regards,<br>
+      [Your name]
+    </div>
+    <p style="margin-top:0.75rem">Save this template somewhere easy to copy — a pinned note in Notion, or as a Gmail template.</p>
+
+    <hr>
+    <h4>Setup Steps</h4>
+    <ol class="steps">
+      <li>Create a new full-page database. Title it "💷 Invoices".</li>
+      <li>Add all properties from the table above.</li>
+      <li>Create the Relation property linking to your People database.</li>
+      <li>Log any outstanding or unpaid invoices from the past 30 days right now.</li>
+      <li>Create a filtered view "Outstanding" — Status = Unpaid or Overdue.</li>
+      <li>Save the BACS email template in a pinned Notion page or as a Gmail canned response.</li>
+    </ol>
+  </div>
+
+
+  <!-- SECTION 6: ENERGY -->
+  <div class="section" id="energy">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div>
+        <div class="section-title">Energy &amp; ADHD Check-in</div>
+        <div class="section-subtitle">Database name: "Daily Check-in" — protecting your capacity</div>
+      </div>
+    </div>
+
+    <p>You mentioned overwhelm, tangents, and not knowing your next step. This section is your daily anchor. Takes 3 minutes in the morning. It will change everything about how you start each day.</p>
+
+    <div class="callout callout-teal">
+      <strong>Daily routine (3 minutes each morning):</strong>
+      Open Check-in → New entry → Set Energy Level → Do Brain Dump → Pick ONE Thing → Close the tab and do that one thing.
+    </div>
+
+    <h3>Database Properties</h3>
+    <table class="prop-table">
+      <tr><th>Property Name</th><th>Type</th><th>Options / Notes</th></tr>
+      <tr><td><strong>Date</strong></td><td>Title (Date)</td><td>Format as DD/MM/YYYY — one entry per day</td></tr>
+      <tr><td><strong>Energy Level</strong></td><td>Select</td><td>
+        <span class="badge badge-teal">🟢 Full — I can do hard things</span>
+        <span class="badge badge-camel">🟡 Half — essentials only</span>
+        <span class="badge badge-brick">🔴 Rest day — clients only</span>
+      </td></tr>
+      <tr><td><strong>Mood</strong></td><td>Select</td><td>
+        <span class="badge badge-teal">Focused</span>
+        <span class="badge badge-slate">Scattered</span>
+        <span class="badge badge-camel">Anxious</span>
+        <span class="badge badge-teal">Calm</span>
+        <span class="badge badge-brick">Overwhelmed</span>
+        <span class="badge badge-camel">Creative</span>
+      </td></tr>
+      <tr><td><strong>Today's ONE Thing</strong></td><td>Text</td><td>One task. Not a list. The single most important thing. If you only do this, the day was a success.</td></tr>
+      <tr><td><strong>Brain Dump</strong></td><td>Text</td><td>Everything swirling in your head. No filter. Just get it out. Takes 2 minutes.</td></tr>
+      <tr><td><strong>Clients Today</strong></td><td>Number</td><td>How many sessions you have today</td></tr>
+      <tr><td><strong>Did I do my ONE thing?</strong></td><td>Checkbox</td><td>Check this at end of day. That's your win.</td></tr>
+      <tr><td><strong>What worked?</strong></td><td>Text</td><td>End-of-day optional. 1 sentence. What felt good?</td></tr>
+      <tr><td><strong>What to let go of?</strong></td><td>Text</td><td>End-of-day optional. What are you carrying that you don't need to?</td></tr>
+    </table>
+
+    <h3>ADHD Emergency Protocol</h3>
+    <p>Add this as a permanent Callout block at the top of your Check-in page. Read it when overwhelm hits:</p>
+    <div class="callout callout-brick" style="font-size:0.9rem">
+      <strong>🚨 When you feel overwhelmed — do this right now:</strong>
+      <ol style="margin-top:0.5rem;padding-left:1.25rem">
+        <li style="margin-bottom:0.35rem;color:var(--navy)">Stop. Close all extra tabs.</li>
+        <li style="margin-bottom:0.35rem;color:var(--navy)">Open Brain Dump — write everything that's in your head for 2 minutes.</li>
+        <li style="margin-bottom:0.35rem;color:var(--navy)">Look at the list. Pick ONE thing. Cross out everything else.</li>
+        <li style="margin-bottom:0.35rem;color:var(--navy)">Set a 25-minute timer. Do only that one thing.</li>
+        <li style="color:var(--navy)">When the timer ends, you are done for this work block. That is enough.</li>
+      </ol>
+    </div>
+
+    <h3>Weekly Reflection (Friday, 10 minutes)</h3>
+    <p>Add these as a toggle block in your Check-in page. Answer them every Friday:</p>
+    <table class="prop-table">
+      <tr><th>Reflection Prompt</th><th>Why it matters</th></tr>
+      <tr><td>What brought me energy this week?</td><td>Identify what to do more of</td></tr>
+      <tr><td>What drained me?</td><td>Identify what to reduce or eliminate</td></tr>
+      <tr><td>Did I respect my own time boundaries?</td><td>Prevent slow burnout</td></tr>
+      <tr><td>What's my ONE focus next week?</td><td>Monday clarity without Monday scramble</td></tr>
+      <tr><td>How many clients did I see? (vs 12 target)</td><td>Track progress without shame</td></tr>
+    </table>
+
+    <hr>
+    <h4>Setup Steps</h4>
+    <ol class="steps">
+      <li>Create a new full-page database. Title it "🧠 Daily Check-in".</li>
+      <li>Add all properties from the table above. Keep this database simple — resist adding more fields later.</li>
+      <li>Add the ADHD Emergency Protocol as a permanent Callout block at the top of the page.</li>
+      <li>Add the Weekly Reflection as a Toggle block below it.</li>
+      <li>Create today's entry right now. Set your energy level and do a 2-minute brain dump.</li>
+      <li>Add a reminder in your phone for 8:30am every weekday: "Open Check-in. Pick ONE thing."</li>
+    </ol>
+  </div>
+
+
+  <!-- SECTION 7: GOALS -->
+  <div class="section" id="goals">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div>
+        <div class="section-title">Goals &amp; Vision</div>
+        <div class="section-subtitle">Database name: "Goals" — direction without overwhelm</div>
+      </div>
+    </div>
+
+    <p>You have a lot of ideas and feel pulled in many directions. This section exists to give you one clear direction at a time — so your ADHD brain has a runway, not a traffic jam.</p>
+
+    <div class="callout callout-camel">
+      <strong>Rule:</strong> You are only allowed 3 active goals at any time. Everything else goes in the backlog. This is not a limitation — it is how you actually move forward.
+    </div>
+
+    <h3>Database Properties</h3>
+    <table class="prop-table">
+      <tr><th>Property Name</th><th>Type</th><th>Options / Notes</th></tr>
+      <tr><td><strong>Goal</strong></td><td>Title</td><td>Clear, specific statement — e.g. "Reach 6 active clients per week"</td></tr>
+      <tr><td><strong>Category</strong></td><td>Select</td><td>
+        <span class="badge badge-teal">Client Growth</span>
+        <span class="badge badge-camel">Marketing</span>
+        <span class="badge badge-navy">New Offer</span>
+        <span class="badge badge-slate">Admin</span>
+        <span class="badge badge-brick">Personal</span>
+        <span class="badge badge-teal">Financial</span>
+      </td></tr>
+      <tr><td><strong>Time Horizon</strong></td><td>Select</td><td>
+        <span class="badge badge-slate">This Week</span>
+        <span class="badge badge-camel">This Month</span>
+        <span class="badge badge-navy">This Quarter</span>
+        <span class="badge badge-teal">This Year</span>
+      </td></tr>
+      <tr><td><strong>Status</strong></td><td>Select</td><td>
+        <span class="badge badge-slate">Not Started</span>
+        <span class="badge badge-camel">In Progress</span>
+        <span class="badge badge-teal">Done</span>
+        <span class="badge badge-brick">Paused</span>
+      </td></tr>
+      <tr><td><strong>Why it matters</strong></td><td>Text</td><td>Write 1–2 sentences. When you lose motivation, read this.</td></tr>
+      <tr><td><strong>Next Action</strong></td><td>Text</td><td>The ONE next physical step. Not a project — one action. e.g. "Email Psychology Today to update my profile photo"</td></tr>
+      <tr><td><strong>Due Date</strong></td><td>Date</td><td>Realistic, not wishful.</td></tr>
+      <tr><td><strong>Progress %</strong></td><td>Number (0–100)</td><td>Update manually. Seeing progress is motivating for ADHD brains.</td></tr>
+    </table>
+
+    <h3>Your Current Quarter — Suggested Focus Goals</h3>
+    <table class="prop-table">
+      <tr><th>Goal</th><th>Category</th><th>Why it matters</th><th>Next Action</th></tr>
+      <tr><td>Reach 6 active clients/week</td><td><span class="badge badge-teal">Client Growth</span></td><td>Halfway to financial target, proves the model works</td><td>Update Psychology Today profile with new photo &amp; bio</td></tr>
+      <tr><td>Post consistently 3x/week for 8 weeks</td><td><span class="badge badge-camel">Marketing</span></td><td>Consistency builds trust and visibility — this is your main acquisition channel</td><td>Create 5 posts in Notion Content database this Monday</td></tr>
+      <tr><td>Invoice within 24 hours of every session</td><td><span class="badge badge-teal">Financial</span></td><td>Stops revenue leaking through procrastination</td><td>Save BACS email template in Gmail as a canned response</td></tr>
+    </table>
+
+    <h3>From 2 to 12 Clients — Your Roadmap</h3>
+    <div class="roadmap">
+      <div class="milestone">
+        <div class="milestone-dot done">2</div>
+        <div class="milestone-label">Now<br>£400/mo</div>
+      </div>
+      <div class="milestone-line done"></div>
+      <div class="milestone">
+        <div class="milestone-dot next">5</div>
+        <div class="milestone-label">Milestone 1<br>£1,000/mo</div>
+      </div>
+      <div class="milestone-line"></div>
+      <div class="milestone">
+        <div class="milestone-dot next">8</div>
+        <div class="milestone-label">Milestone 2<br>£1,600/mo</div>
+      </div>
+      <div class="milestone-line"></div>
+      <div class="milestone">
+        <div class="milestone-dot goal">12</div>
+        <div class="milestone-label">Goal<br>£2,800/mo</div>
+      </div>
+    </div>
+    <p>Each milestone is a real win. Add these as 3 separate entries in your Goals database — one per milestone. Celebrate each one.</p>
+
+    <h3>Vision Statement (static page)</h3>
+    <p>Create a sub-page inside your Goals section called "My Vision". Add this prompt and write freely:</p>
+    <div class="callout callout-teal">
+      <strong>Prompt — My business in 12 months:</strong><br>
+      It is [date next year]. My business feels _______. I am working with _______ clients doing _______. My days feel _______. I have created _______ beyond 1:1 sessions. My income allows me to _______. What I am most proud of is _______.
+    </div>
+
+    <hr>
+    <h4>Setup Steps</h4>
+    <ol class="steps">
+      <li>Create a new full-page database. Title it "🎯 Goals &amp; Vision".</li>
+      <li>Add all properties from the table above.</li>
+      <li>Add the 3 suggested quarterly goals from the table above as your starting entries.</li>
+      <li>Create a "This Quarter" filtered view: Time Horizon = This Quarter AND Status ≠ Done.</li>
+      <li>Create a sub-page called "My Vision" and write your 12-month vision using the prompt above.</li>
+      <li>Add the 3 milestone goals (2→5→8→12 clients) as separate entries with their revenue targets.</li>
+    </ol>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="section" style="text-align:center;padding:2rem">
+    <p style="font-size:0.95rem;color:var(--navy);font-weight:600;margin-bottom:0.5rem">You have everything you need. Start with ONE section today.</p>
+    <p style="color:var(--slate)">Suggested order: Pipeline → Invoices → Content → Goals → Dashboard → Offers → Energy</p>
+    <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)">
+      <p style="font-size:0.8rem;color:var(--slate)">Claire's Notion Business OS — Built April 2026</p>
+      <p style="font-size:0.8rem;color:var(--slate)">Counselling &amp; Coaching for Neuroqueer Professionals &amp; Couples</p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
